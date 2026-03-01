@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Δίπλωμα Προπαίδειας - Papanikolaou Georgios © 2026</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; background-color: #f0f8ff; margin: 0; padding: 20px; }
+        #game-container { max-width: 800px; margin: 0 auto; padding: 20px; background: white; border-radius: 20px; box-shadow: 0 0 20px rgba(0,0,0,0.3); position: relative; }
+        h1 { color: #2c3e50; font-size: 32px; margin-bottom: 5px; }
+        h2.subtitle { color: #e67e22; margin-top: 0; font-size: 22px; }
+        
+        /* Ρυθμίσεις Μενού */
+        .setup-section { padding: 15px; border: 2px solid #3498db; border-radius: 10px; background: #ecf0f1; text-align: left; }
+        .setup-input { font-size: 18px; padding: 8px; width: 90%; margin: 5px; }
+        .setup-label { font-weight: bold; margin-left: 10px; }
+        
+        /* Παιδαγωγικό Πλαίσιο */
+        #pedagogical-info { display: none; background: #fff3cd; border: 2px solid #ffeeba; padding: 15px; border-radius: 10px; margin-top: 10px; font-size: 14px; text-align: left;}
+        
+        /* Περιοχή Παιχνιδιού */
+        #game-area { display: none; }
+        
+        /* Χρονόμετρο */
+        #timer-display { font-size: 30px; font-weight: bold; color: #c0392b; margin: 15px; }
+        
+        /* Πληκτρολόγιο */
+        .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 250px; margin: 15px auto; }
+        .key { padding: 15px; font-size: 22px; cursor: pointer; background: #f0f0f0; border: 2px solid #ccc; border-radius: 10px; font-weight: bold; }
+        .key:active { background: #ddd; }
+        
+        #question { font-size: 48px; font-weight: bold; margin: 15px; color: #2c3e50; }
+        #answer-display { font-size: 36px; color: #2980b9; min-height: 50px; margin-bottom: 10px; font-weight: bold; }
+        
+        /* Οθόνη Αποτελεσμάτων / Δίπλωμα */
+        #result-screen { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 10; border-radius: 20px; padding: 20px; box-sizing: border-box; }
+        
+        /* ΔΙΟΡΘΩΣΗ: Αφαίρεση background από το diploama-content για την εκτύπωση */
+        #diploma-content { border: 10px solid #f1c40f; padding: 20px; border-radius: 15px; margin-top: 10px; background-color: white; }
+        
+        .action-btn { padding: 15px 30px; font-size: 20px; margin: 10px; cursor: pointer; border: none; border-radius: 10px; font-weight: bold; }
+        .btn-start { background-color: #27ae60; color: white; }
+        .btn-info { background-color: #3498db; color: white; font-size: 16px; padding: 10px 20px;}
+        .btn-print { background-color: #8e44ad; color: white; }
+        .btn-end { background-color: #c0392b; color: white; }
+        
+        .confetti { position: absolute; width: 10px; height: 10px; background-color: #f0f; animation: fall 3s infinite; }
+        @keyframes fall { to { transform: translateY(100vh); } }
+
+        /* Styles για την εκτύπωση - ΔΙΟΡΘΩΣΗ */
+        @media print {
+            body * { visibility: hidden; }
+            #diploma-content, #diploma-content * { visibility: visible; }
+            #diploma-content { 
+                position: absolute; 
+                left: 0; 
+                top: 0; 
+                width: 100%;
+                border: 5px solid #f1c40f;
+                background-color: white !important;
+                -webkit-print-color-adjust: exact;
+            }
+            .action-btn { display: none; }
+            #result-screen h2 { display: none; }
+            #confetti-container { display: none; }
+        }
+        
+        .footer { margin-top: 20px; font-size: 14px; color: #666; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <h1>🎓 Δίπλωμα Προπαίδειας 🎓</h1>
+    <h2 class="subtitle">Test Αστραπή</h2>
+    
+    <div id="result-screen">
+        <div id="confetti-container"></div>
+        <h2>Αποτελέσματα Test</h2>
+        
+        <div id="diploma-content">
+            <h1 style="color: #d35400; margin: 0;">ΔΙΠΛΩΜΑ ΠΡΟΠΑΙΔΕΙΑΣ</h1>
+            <p id="diploma-date" style="font-size: 16px;"></p>
+            <p id="diploma-info" style="font-size: 18px; margin: 5px;"></p>
+            <p id="diploma-score" style="font-size: 24px; font-weight: bold; margin: 5px;"></p>
+            <p id="diploma-grade" style="font-size: 18px; font-style: italic; margin: 5px;"></p>
+            <br>
+            <hr style="border: 1px solid #ddd;">
+            <p style="font-size: 14px; color: #555;">
+                Εκπαιδευτικός: <strong>Papanikolaou Georgios © 2026</strong><br>
+                <a href="https://teaching4ever.blogspot.com/p/game-based-learning.html" target="_blank">teaching4ever.blogspot.com</a>
+            </p>
+        </div>
+        <br>
+        <button class="action-btn btn-print" onclick="window.print()">🖨️ Εκτύπωση Διπλώματος</button>
+        <button class="action-btn btn-end" onclick="resetToSetup()">Δοκιμή Πάλι 🔄</button>
+    </div>
+
+    <div id="setup" class="setup-section">
+        <h3>📢 Συμπλήρωσε τα στοιχεία σου</h3>
+        <p style="color: #c0392b; font-weight: bold;">🔊 Παρακαλώ ανοίξτε τα ηχεία σας!</p>
+        <label class="setup-label">Με λένε:</label><br>
+        <input type="text" id="pFirstName" class="setup-input" placeholder="Όνομα" required><br>
+        <input type="text" id="pLastName" class="setup-input" placeholder="Επώνυμο" required><br>
+        <input type="text" id="pClass" class="setup-input" placeholder="Τάξη (π.χ. Δ'1)"><br>
+        <label class="setup-label">Φύλο:</label><br>
+        <input type="radio" name="gender" value="male" checked> <label>Αγόρι</label>
+        <input type="radio" name="gender" value="female"> <label>Κορίτσι</label>
+        <br><br>
+        <div style="text-align: center;">
+            <button class="action-btn btn-start" onclick="prepareGame()">Έτοιμος! 🏁</button>
+            <br>
+            <button class="action-btn btn-info" onclick="togglePedagogicalInfo()">🎓 Για τον Δάσκαλο</button>
+        </div>
+        
+        <div id="pedagogical-info">
+            <strong>🎯 Παιδαγωγικός Στόχος:</strong> Αυτοματοποίηση των πράξεων προπαίδειας (4-9) μέσω gamification.<br><br>
+            <strong>💡 Παιδαγωγική Προσέγγιση:</strong>
+            <ul>
+                <li><strong>Άμεση Ανατροφοδότηση (Immediate Feedback):</strong> Ο μαθητής μαθαίνει αμέσως αν η απάντηση είναι σωστή (ήχος).</li>
+                <li><strong>Μεταγνωστική Διαδικασία (Error Correction):</strong> Το παιχνίδι δεν τελειώνει αν υπάρχουν λάθη. Οι λανθασμένες απαντήσεις επαναλαμβάνονται μέχρι την ορθή κατανόηση.</li>
+                <li><strong>Διαφοροποιημένη Μάθηση:</strong> Ο χρόνος (180s) επιτρέπει στους μαθητές να εργαστούν στον δικό τους ρυθμό.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="game-area">
+        <div id="timer-display">Χρόνος: <span id="time-left">180</span>s</div>
+        <div id="question"></div>
+        <div id="answer-display">?</div>
+        
+        <div class="keypad">
+            <button class="key" onclick="keyPress(1)">1</button>
+            <button class="key" onclick="keyPress(2)">2</button>
+            <button class="key" onclick="keyPress(3)">3</button>
+            <button class="key" onclick="keyPress(4)">4</button>
+            <button class="key" onclick="keyPress(5)">5</button>
+            <button class="key" onclick="keyPress(6)">6</button>
+            <button class="key" onclick="keyPress(7)">7</button>
+            <button class="key" onclick="keyPress(8)">8</button>
+            <button class="key" onclick="keyPress(9)">9</button>
+            <button class="key" onclick="keyPress(0)">0</button>
+            <button class="key" onclick="clearAnswer()" style="background-color: #ffcccc;">❌</button>
+            <button class="key" onclick="checkAnswer()" style="background-color: #ccffcc; grid-column: span 2;">✅</button>
+        </div>
+    </div>
+
+    <div class="footer">Papanikolaou Georgios © 2026</div>
+</div>
+
+<script>
+    let pData = { firstName: "", lastName: "", class: "", score: 0, totalQuestions: 0, gender: "" };
+    let questions = [];
+    let wrongQuestions = []; // Λίστα για τα λάθη
+    let currentQuestionIndex = 0;
+    let timerInterval;
+    const TOTAL_TIME = 180; // 180 δευτερόλεπτα συνολικά
+    let currentAnswer = "";
+    let timeLeft = TOTAL_TIME;
+    let isReviewingErrors = false; // Flag για τη φάση επανάληψης
+
+    // Εμφάνιση/Απόκρυψη παιδαγωγικών πληροφοριών
+    function togglePedagogicalInfo() {
+        let info = document.getElementById('pedagogical-info');
+        if (info.style.display === 'block') {
+            info.style.display = 'none';
+        } else {
+            info.style.display = 'block';
+        }
+    }
+
+    function playSound(type) {
+        let context = new AudioContext();
+        let osc = context.createOscillator();
+        let gainNode = context.createGain();
+        osc.connect(gainNode);
+        gainNode.connect(context.destination);
+
+        if (type === 'correct') {
+            osc.frequency.setValueAtTime(800, context.currentTime);
+            gainNode.gain.setValueAtTime(0.3, context.currentTime);
+            osc.start();
+            osc.stop(context.currentTime + 0.1);
+        } else if (type === 'wrong') {
+            osc.frequency.setValueAtTime(200, context.currentTime);
+            gainNode.gain.setValueAtTime(0.3, context.currentTime);
+            osc.start();
+            osc.stop(context.currentTime + 0.15);
+        } else if (type === 'win') {
+            let bufferSize = 1 * context.sampleRate, buffer = context.createBuffer(1, bufferSize, context.sampleRate), output = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+            let noise = context.createBufferSource();
+            noise.buffer = buffer;
+            let filter = context.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 1000;
+            noise.connect(filter);
+            filter.connect(context.destination);
+            noise.start();
+            noise.stop(context.currentTime + 1.5);
+        }
+    }
+
+    // Συνάρτηση για κλίση ονόματος στην κλητική (κανόνες)
+    function toVocative(name, gender) {
+        let n = name.trim();
+        
+        // Εξαιρέσεις
+        if (n === 'Κωνσταντίνος') return 'Κωνσταντίνε';
+        if (n === 'Παύλος') return 'Παύλε';
+        if (n === 'Γεώργιος') return 'Γεώργιε';
+        
+        if (gender === 'female') return n; // Για κορίτσια συνήθως ίδιο
+        
+        // Κανόνες αρσενικών
+        if (n.endsWith('ιος')) return n.slice(0, -3) + 'ιε'; // Γεώργιος -> Γεώργιε
+        if (n.endsWith('έας')) return n.slice(0, -3) + 'έα'; // Ανδρέας -> Ανδρέα
+        if (n.endsWith('ος')) return n.slice(0, -2) + 'ο'; // Γιώργος -> Γιώργο
+        if (n.endsWith('ας')) return n.slice(0, -2) + 'α'; // Κώστας -> Κώστα
+        if (n.endsWith('ης')) return n.slice(0, -2) + 'η'; // Γιάννης -> Γιάννη
+        
+        return n; // Fallback
+    }
+
+    function prepareGame() {
+        pData.firstName = document.getElementById('pFirstName').value || "Μαθητής";
+        pData.lastName = document.getElementById('pLastName').value || "";
+        pData.class = document.getElementById('pClass').value || "";
+        pData.gender = document.querySelector('input[name="gender"]:checked').value;
+        pData.score = 0;
+        wrongQuestions = [];
+        isReviewingErrors = false;
+        
+        generateQuestions();
+        pData.totalQuestions = questions.length;
+        
+        document.getElementById('setup').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'none';
+        document.getElementById('game-area').style.display = 'block';
+        
+        currentQuestionIndex = 0;
+        timeLeft = TOTAL_TIME;
+        document.getElementById('time-left').innerText = timeLeft;
+        
+        // Φωνητικές και Γραπτές οδηγίες
+        let vocativeName = toVocative(pData.firstName, pData.gender);
+        let instructions = `Γεια σου ${vocativeName}! 
+        Έχεις ${TOTAL_TIME} δευτερόλεπτα να απαντήσεις όσες περισσότερες πράξεις μπορείς! 
+        Όταν θέλεις να αρχίσουμε, πάτησε το κουμπί Έτοιμος!`;
+        
+        document.getElementById('question').innerHTML = `<button class="action-btn btn-start" onclick="startGame()">Έτοιμος! 🏁</button>`;
+        document.getElementById('answer-display').innerText = "";
+        document.getElementById('timer-display').innerHTML = `Χρόνος: <span id="time-left">${TOTAL_TIME}</span>s`;
+
+        let msg = new SpeechSynthesisUtterance(instructions);
+        msg.lang = 'el-GR';
+        window.speechSynthesis.speak(msg);
+    }
+
+    function startGame() {
+        playSound('ready');
+        nextQuestion();
+        startGlobalTimer();
+    }
+
+    function startGlobalTimer() {
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            document.getElementById('time-left').innerText = timeLeft;
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                showResults();
+            }
+        }, 1000);
+    }
+
+    function generateQuestions() {
+        questions = [];
+        let tables = [4,5,6,7,8,9];
+        // Δημιουργία των 36 συγκεκριμένων πράξεων
+        for (let i = 0; i < tables.length; i++) {
+            for (let j = 0; j < tables.length; j++) {
+                questions.push({ n1: tables[i], n2: tables[j], a: tables[i] * tables[j] });
+            }
+        }
+        questions.sort(() => Math.random() - 0.5); // Ανακάτεμα
+    }
+
+    function nextQuestion() {
+        // Φάση 1: Αρχικές Ερωτήσεις
+        if (!isReviewingErrors) {
+            if (currentQuestionIndex < questions.length) {
+                let q = questions[currentQuestionIndex];
+                document.getElementById('question').innerText = `${q.n1} x ${q.n2} = ?`;
+                document.getElementById('answer-display').innerText = "?";
+                currentAnswer = "";
+            } else {
+                // Τέλος αρχικών ερωτήσεων - Έλεγχος για λάθη
+                if (wrongQuestions.length > 0) {
+                    isReviewingErrors = true;
+                    currentQuestionIndex = 0;
+                    let msg = new SpeechSynthesisUtterance("Πάμε να ξαναδούμε τα λάθη σου!");
+                    msg.lang = 'el-GR';
+                    window.speechSynthesis.speak(msg);
+                    nextQuestion();
+                } else {
+                    showResults();
+                }
+            }
+        } 
+        // Φάση 2: Επανάληψη Λαθών
+        else {
+            if (currentQuestionIndex < wrongQuestions.length) {
+                let q = wrongQuestions[currentQuestionIndex];
+                document.getElementById('question').innerText = `Ξαναπροσπάθησε: ${q.n1} x ${q.n2} = ?`;
+                document.getElementById('answer-display').innerText = "?";
+                currentAnswer = "";
+            } else {
+                // Όλα τα λάθη διορθώθηκαν
+                showResults();
+            }
+        }
+    }
+
+    function keyPress(num) {
+        if (currentAnswer.length < 3) {
+            currentAnswer += num;
+            document.getElementById('answer-display').innerText = currentAnswer;
+        }
+    }
+
+    function clearAnswer() {
+        currentAnswer = "";
+        document.getElementById('answer-display').innerText = "?";
+    }
+
+    // Η ΔΙΟΡΘΩΜΕΝΗ ΣΥΝΑΡΤΗΣΗ
+    function checkAnswer() {
+        if (currentAnswer === "") return;
+        
+        let q;
+        if (!isReviewingErrors) {
+            q = questions[currentQuestionIndex];
+        } else {
+            q = wrongQuestions[currentQuestionIndex];
+        }
+        
+        let userAnswer = parseInt(currentAnswer);
+
+        if (userAnswer === q.a) {
+            playSound('correct');
+            if (!isReviewingErrors) {
+                pData.score++;
+            }
+        } else {
+            playSound('wrong');
+            // Αν είναι λάθος στην αρχική φάση, πρόσθεσέ το στα λάθη
+            if (!isReviewingErrors && !wrongQuestions.some(item => item.n1 === q.n1 && item.n2 === q.n2)) {
+                wrongQuestions.push(q);
+            }
+        }
+        
+        // ΠΡΟΧΩΡΑΕΙ ΠΑΝΤΑ ΣΤΗΝ ΕΠΟΜΕΝΗ ΕΡΩΤΗΣΗ
+        currentQuestionIndex++;
+        nextQuestion();
+    }
+
+    function showResults() {
+        clearInterval(timerInterval);
+        document.getElementById('game-area').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+        
+        let percentage = Math.round((pData.score / pData.totalQuestions) * 100);
+        
+        // Άριστος / Άριστη ανάλογα το φύλο
+        let gradeText = (pData.gender === 'female') ? "Άριστη!" : "Άριστος!";
+        let grade = "";
+        
+        if (percentage >= 90) grade = `${gradeText} Κατέχεις την προπαίδεια! 🏆`;
+        else if (percentage >= 70) grade = "Πολύ καλά! Είσαι σε καλό δρόμο! 💪";
+        else if (percentage >= 50) grade = "Καλή προσπάθεια! Χρειάζεται λίγη ακόμη εξάσκηση! 📚";
+        else grade = "Χρειάζεται συστηματική εξάσκηση! 🧠";
+
+        let now = new Date();
+        let dateStr = now.toLocaleDateString('el-GR');
+
+        document.getElementById('diploma-date').innerText = "Ημερομηνία: " + dateStr;
+        document.getElementById('diploma-info').innerHTML = `Όνομα: ${pData.firstName} ${pData.lastName}<br>Τάξη: ${pData.class}`;
+        document.getElementById('diploma-score').innerText = `Σκορ: ${pData.score} / ${pData.totalQuestions} (${percentage}%)`;
+        document.getElementById('diploma-grade').innerText = grade;
+
+        playSound('win');
+        createConfetti();
+
+        let msg = new SpeechSynthesisUtterance(`Ο μαθητής ${pData.firstName} ${pData.lastName} είχε σκορ ${pData.score} στα ${pData.totalQuestions}. ${grade}`);
+        msg.lang = 'el-GR';
+        window.speechSynthesis.speak(msg);
+    }
+
+    function resetToSetup() {
+        document.getElementById('result-screen').style.display = 'none';
+        document.getElementById('setup').style.display = 'block';
+        document.getElementById('pFirstName').value = "";
+        document.getElementById('pLastName').value = "";
+        document.getElementById('pClass').value = "";
+        document.getElementById('confetti-container').innerHTML = '';
+        clearInterval(timerInterval);
+    }
+
+    function createConfetti() {
+        const container = document.getElementById('confetti-container');
+        for (let i = 0; i < 50; i++) {
+            let confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.style.left = Math.random() * 100 + 'vw';
+            confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+            confetti.style.animationDelay = Math.random() * 2 + 's';
+            container.appendChild(confetti);
+        }
+    }
+</script>
+
+</body>
+</html>
